@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Crash Bandicoot 2 Recompiled, Linux AppImage.
+# The launcher writes the generated game, saves and settings next to itself, and the
+# AppImage mount is read-only, so the program files are copied into the data folder
+# on the first start and again whenever a different AppImage build starts.
+# Data folder: ${XDG_DATA_HOME:-~/.local/share}/crash2recomp-linux (CRASH2RECOMP_DATA_DIR).
+set -euo pipefail
+
+HERE="$(dirname -- "$(readlink -f -- "$0")")"
+PAYLOAD="$HERE/usr/share/crash2recomp-linux"
+DATA="${CRASH2RECOMP_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/crash2recomp-linux}"
+STAMP=.appimage-build
+
+# Replaced on every update. data/, userdata/ and game/ are the player's and are never replaced.
+PROGRAM_PARTS=(bundle.json version.txt START_HERE.txt Crash2Launcher recompiler LICENSES)
+PLAYER_PARTS=(data userdata)
+
+current="$(<"$PAYLOAD/$STAMP")"
+installed=""
+if [[ -f $DATA/$STAMP ]]; then
+    installed="$(<"$DATA/$STAMP")"
+fi
+
+if [[ $installed != "$current" ]]; then
+    mkdir -p "$DATA"
+    # TRADEOFF: copies the whole program (~200 MB) on each update; an overlay
+    # of read-only program files would avoid it if updates become frequent.
+    rm -f "$DATA/$STAMP"
+    for part in "${PROGRAM_PARTS[@]}"; do
+        rm -rf "${DATA:?}/$part"
+        cp -a "$PAYLOAD/$part" "$DATA/$part"
+    done
+    for part in "${PLAYER_PARTS[@]}"; do
+        if [[ ! -e $DATA/$part ]]; then
+            cp -a "$PAYLOAD/$part" "$DATA/$part"
+        fi
+    done
+    printf '%s\n' "$current" > "$DATA/$STAMP"
+fi
+
+# Host injections (Steam overlay, a host Python's settings) do not belong in the launcher.
+unset LD_PRELOAD PYTHONHOME PYTHONPATH
+exec "$DATA/Crash2Launcher/Crash2Launcher" "$@"

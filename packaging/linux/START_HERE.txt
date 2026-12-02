@@ -1,0 +1,37 @@
+Crash Bandicoot 2 Recompiled - Linux build
+==========================================
+
+An unofficial, non-commercial fan project. Not affiliated with or endorsed by
+Activision, Naughty Dog or Sony Interactive Entertainment.
+
+No game data is included. Bring your own disc image: the launcher builds the
+game from it on this machine, and nothing derived from it leaves the machine.
+
+What you need
+-------------
+- Linux x86_64 with glibc 2.41 or newer (Debian 13, Ubuntu 25.04, Fedora 42,
+  a current Arch).
+- cmake, ninja and clang, installed from your distribution:
+    Debian/Ubuntu:  sudo apt install cmake ninja-build clang
+    Fedora:         sudo dnf install cmake ninja-build clang
+    Arch:           sudo pacman -S cmake ninja clang
+- Your Crash Bandicoot 2 disc image (.cue with its .bin, or .chd), North
+  American release, serial SCUS-94154.
+- About 3 GB free while building, 100 MB once built.
+
+Getting started
+---------------
+1. chmod +x the AppImage and run it.
+2. Setup: choose your disc image, then press "Build the game". The first build
+   takes five to twenty minutes.
+3. Play.
+
+Where things live
+-----------------
+The launcher, the generated game, saves and settings are in
+~/.local/share/crash2recomp-linux (set CRASH2RECOMP_DATA_DIR to move it).
+userdata/ holds saves and settings: keep it when you update.
+
+Licences are in LICENSES/: the recompiler and runtime are PolyForm
+Noncommercial 1.0.0 (free to use and share, never to sell), OpenBIOS is MIT,
+and Qt/PySide6 is LGPL v3 and ships as replaceable files in Crash2Launcher/.
